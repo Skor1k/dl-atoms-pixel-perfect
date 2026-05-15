@@ -1,0 +1,13 @@
+{
+  "name": "[DL Atoms] Pixel perfect test v7",
+  "id": "1539586379261284081",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  },
+  "permissions": ["teamlibrary", "currentuser"]
+}

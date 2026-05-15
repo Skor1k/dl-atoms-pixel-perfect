@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Component Layout Generator</title>
+  <style>
+    /* Component Layout Generator v5 - Styles v1.1 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      background: #EFF2F7;
+      color: #333;
+      line-height: 1.4;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 16px;
+      gap: 16px;
+      padding-bottom: 88px; /* Отступ для фиксированного футера */
+    }
+
+    /* Первый блок - заголовок */
+    .header-block {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #666;
+    }
+
+    /* Второй блок - Выбор компонента */
+    .component-selector-block {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .section-description {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    .selected-component {
+      padding: 12px;
+      border: 2px dashed #e5e5e5;
+      border-radius: 6px;
+      background: #f9f9f9;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .selected-component.has-selection {
+      border-color: #7A45E5;
+      background: #f8f5ff;
+    }
+
+    .no-selection {
+      color: #666666;
+      font-size: 12px;
+    }
+
+    .component-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .component-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .component-name {
+      font-weight: 500;
+      color: #333333;
+      font-size: 13px;
+    }
+
+    .component-details {
+      color: #495057;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .component-type {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .component-type.instance {
+      background: #e3f2fd;
+      color: #1976d2;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .component-type.component {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .component-type.component-set {
+      background: #fff3e0;
+      color: #f57c00;
+    }
+
+    .main-component-info {
+      margin-top: 4px;
+      background: transparent;
+      border-radius: 3px;
+      font-size: 13px;
+      color: #495057;
+      text-align: left;
+    }
+
+    /* Третий блок - Свойства */
+    .properties-block {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .properties-wrapper {
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .layout-header {
+      background: #f8f9fa;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .layout-title {
+      font-weight: 600;
+      color: #333;
+    }
+
+    .remove-layout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: transparent;
+      color: #6c757d;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      padding: 0;
+    }
+
+    .remove-layout-btn:hover {
+      background: #f8f9fa;
+      color: #dc3545;
+    }
+
+    .remove-layout-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .properties-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .property-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: transparent;
+    }
+
+    .property-field {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .property-select, .property-value {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #f8f9fa;
+      color: #495057;
+      box-sizing: border-box;
+      height: 36px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Глобальные стили для всех селектов в плагине */
+    .properties-list select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #f8f9fa;
+      color: #495057;
+      box-sizing: border-box;
+      height: 36px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .property-select {
+      appearance: none;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 16px;
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+    }
+
+    /* Стрелка для всех селектов */
+    .properties-list select {
+      appearance: none;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 16px;
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+    }
+
+    .property-select:hover, .property-value:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+      transform: translateY(-1px);
+    }
+
+    /* Hover эффекты для всех селектов */
+    .properties-list select:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+      transform: translateY(-1px);
+    }
+
+    .property-select:focus, .property-value:focus {
+      outline: none;
+      border-color: #7A45E5;
+      background: #ffffff;
+    }
+
+    /* Focus эффекты для всех селектов */
+    .properties-list select:focus {
+      outline: none;
+      border-color: #7A45E5;
+      background: #ffffff;
+    }
+
+    .property-select:disabled, .property-value:disabled {
+      background: #f8f9fa;
+      color: #6c757d;
+      cursor: not-allowed;
+      background-image: none;
+      opacity: 0.6;
+    }
+
+    /* Disabled состояние для всех селектов */
+    .properties-list select:disabled {
+      background: #f8f9fa;
+      color: #6c757d;
+      cursor: not-allowed;
+      background-image: none;
+      opacity: 0.6;
+    }
+
+    .remove-property-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #dee2e6;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      height: 36px;
+      width: 36px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .remove-property-btn:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+      color: #dc3545;
+    }
+
+    .remove-property-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .buttons-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 16px;
+      width: calc(100% - 32px);
+    }
+
+    .add-property-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #dee2e6;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex: 1;
+      justify-content: center;
+      height: 36px;
+      box-sizing: border-box;
+    }
+
+    .add-property-btn:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    .add-property-btn:disabled {
+      background: #f8f9fa;
+      color: #6c757d;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .duplicate-layout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #dee2e6;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      height: 36px;
+      width: 36px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
+
+    .duplicate-layout-btn:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    .duplicate-layout-btn:disabled {
+      background: #f8f9fa;
+      color: #6c757d;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .frame-title-input {
+      margin: 16px 0;
+      width: 100%;
+    }
+
+    .frame-title-input label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #495057;
+      margin-bottom: 6px;
+    }
+
+    .frame-title-input input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      font-size: 13px;
+      color: #495057;
+      background: #fff;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+
+    .frame-title-input input:focus {
+      outline: none;
+      border-color: #7A45E5;
+    }
+
+    .frame-title-input input::placeholder {
+      color: #6c757d;
+    }
+
+    .add-layout-btn-full {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #dee2e6;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      height: 36px;
+      box-sizing: border-box;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .add-layout-btn-full:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    /* Кнопки */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      min-width: 80px;
+      height: 36px;
+      box-sizing: border-box;
+    }
+
+    .button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: #7A45E5;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #6A35D5;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: none;
+    }
+
+    .btn-secondary:hover {
+      background: #e8e8e8;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: rgba(221, 0, 0, 0.6);
+      border: 1px solid rgba(221, 0, 0, 0.2);
+    }
+
+    .btn-danger:hover {
+      background: rgba(221, 0, 0, 0.1);
+      border-color: rgba(221, 0, 0, 0.3);
+    }
+
+    /* Футер */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      padding: 20px 24px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+      border-top: 1px solid #e5e5e5;
+      box-sizing: border-box;
+    }
+
+    .generate-btn {
+      width: 100%;
+      background: #7A45E5;
+      color: white;
+      border: none;
+      padding: 16px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      height: 52px;
+      letter-spacing: 0.5px;
+    }
+
+    .generate-btn:hover:not(:disabled) {
+      background: #6A35D5;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(122, 69, 229, 0.3);
+    }
+
+    .generate-btn:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(122, 69, 229, 0.3);
+    }
+
+    .generate-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Кастомный resize handle */
+    .resize-handle {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      cursor: nw-resize;
+      z-index: 1002;
+      background: transparent;
+    }
+
+    /* Сообщения об ошибках */
+    .error-message {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      color: #c53030;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    /* Загрузка */
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+      font-style: italic;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #7A45E5;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Заголовок -->
+    <div class="header-block">
+      <div class="header">
+        <h1>Component Layout Generator</h1>
+        <p>Создавайте раскладки компонентов с различными свойствами</p>
+      </div>
+    </div>
+
+    <!-- Выбор компонента -->
+    <div class="component-selector-block">
+      <div class="section-title">1. Выберите компонент</div>
+      <div class="section-description">Выделите компонент в Figma для создания раскладок</div>
+      
+      <div id="selected-component" class="selected-component">
+        <div class="no-selection">Выберите компонент, набор компонентов или инстанс на холсте</div>
+      </div>
+    </div>
+
+    <!-- Свойства -->
+    <div id="properties-section" class="properties-block" style="display: none;">
+      <div class="section-title">2. Настройте свойства</div>
+      <div class="section-description">Выберите свойства и их значения для раскладки</div>
+      
+      <div class="frame-title-input">
+        <input type="text" id="frame-title" placeholder="Название фрейма" value="Название фрейма">
+      </div>
+      
+      <div id="layouts-container">
+        <div class="properties-wrapper" data-layout-index="0">
+          <div class="layout-header">
+            <span class="layout-title">Раскладка 1</span>
+            <button type="button" class="remove-layout-btn" data-layout-index="0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="properties-list-0" class="properties-list">
+            <div class="property-row" data-index="0">
+              <div class="property-field">
+                <select id="property-select-0-0" disabled>
+                  <option value="">Сначала выберите компонент...</option>
+                </select>
+              </div>
+              <div class="property-field">
+                <select id="property-value-0-0" disabled>
+                  <option value="">Выберите значение...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="buttons-row">
+            <button type="button" class="add-property-btn" data-layout-index="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Добавить свойство
+            </button>
+            <button type="button" class="duplicate-layout-btn" data-layout-index="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <button id="add-layout-btn" type="button" class="add-layout-btn-full">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Добавить раскладку
+      </button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+  
+  <!-- Фиксированный футер с кнопкой -->
+  <div class="footer">
+    <button id="generate-btn" class="generate-btn" disabled style="display: none;">Создать раскладки</button>
+  </div>
+  
+  <!-- Resize handle -->
+  <div class="resize-handle" id="resize-handle"></div>
+
+  <script>
+    let selectedComponent = null;
+    let properties = [];
+    let layouts = [0]; // Массив индексов раскладок
+    let propertyRows = {}; // Объект для хранения строк свойств для каждой раскладки
+    
+    // Инициализация при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      // Запрашиваем текущее выделение
+      parent.postMessage({ pluginMessage: { type: 'get-selection' } }, '*');
+      
+      // Инициализируем первую раскладку
+      propertyRows[0] = [0];
+      
+      // Обработчики событий
+      document.getElementById('add-layout-btn').addEventListener('click', addLayout);
+      document.getElementById('generate-btn').addEventListener('click', generateLayout);
+      
+      // Обработчик для удаления раскладок (делегирование событий)
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.remove-layout-btn')) {
+          const layoutIndex = parseInt(e.target.closest('.remove-layout-btn').getAttribute('data-layout-index'));
+          removeLayout(layoutIndex);
+        }
+        
+        if (e.target.closest('.add-property-btn')) {
+          const layoutIndex = parseInt(e.target.closest('.add-property-btn').getAttribute('data-layout-index'));
+          addPropertyRow(layoutIndex);
+        }
+        
+        if (e.target.closest('.duplicate-layout-btn')) {
+          const layoutIndex = parseInt(e.target.closest('.duplicate-layout-btn').getAttribute('data-layout-index'));
+          duplicateLayout(layoutIndex);
+        }
+      });
+      
+      // Обработчик изменения размера окна
+      const resizeHandle = document.getElementById('resize-handle');
+      let isResizing = false;
+      let startX, startY, startWidth, startHeight;
+      
+      resizeHandle.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        isResizing = true;
+        
+        // Запоминаем начальные координаты и размеры
+        startX = e.clientX;
+        startY = e.clientY;
+        startWidth = document.body.scrollWidth;
+        startHeight = document.body.scrollHeight;
+        
+        // Добавляем обработчики для mousemove и mouseup
+        document.addEventListener('mousemove', handleMouseMove);
+        document.addEventListener('mouseup', handleMouseUp);
+      });
+      
+      function handleMouseMove(e) {
+        if (!isResizing) return;
+        
+        e.preventDefault();
+        
+        // Вычисляем новые размеры
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+        
+        const newWidth = Math.max(480, startWidth + deltaX);
+        const newHeight = Math.max(400, startHeight + deltaY);
+        
+        // Отправляем новый размер в плагин
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'resize', 
+            width: Math.ceil(newWidth), 
+            height: Math.ceil(newHeight) 
+          } 
+        }, '*');
+      }
+      
+      function handleMouseUp() {
+        if (!isResizing) return;
+        
+        isResizing = false;
+        
+        // Убираем обработчики
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      }
+    });
+    
+    function updateSelectedComponent(component) {
+      const selectedComponentDiv = document.getElementById('selected-component');
+      const propertiesSection = document.getElementById('properties-section');
+      const generateBtn = document.getElementById('generate-btn');
+      
+      selectedComponent = component;
+      
+      if (component) {
+        let componentHtml = `
+          <div class="component-info">
+            <div class="component-header">
+              <div class="component-name">${component.name}</div>
+              <div class="component-details">
+                <span class="component-type ${component.type}">${getTypeDisplayName(component.type)}</span>
+                ${component.remote ? ' • Удаленный компонент' : ' • Локальный компонент'}
+              </div>
+            </div>
+        `;
+        
+        // Добавляем информацию о mainComponent для инстансов
+        if (component.type === 'instance' && component.mainComponentName) {
+          componentHtml += `
+            <div class="main-component-info">
+              Основной компонент: ${component.mainComponentName} (${getTypeDisplayName(component.mainComponentType)})
+            </div>
+          `;
+        }
+        
+        componentHtml += '</div>';
+        
+        selectedComponentDiv.innerHTML = componentHtml;
+        selectedComponentDiv.classList.add('has-selection');
+        
+        // Показываем секции
+        propertiesSection.style.display = 'block';
+        generateBtn.style.display = 'block';
+        
+        // Запрашиваем свойства компонента
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'get-properties', 
+            componentKey: component.key 
+          } 
+        }, '*');
+        
+        // Сбрасываем раскладки
+        resetLayouts();
+      } else {
+        selectedComponentDiv.innerHTML = '<div class="no-selection">Выберите компонент, набор компонентов или инстанс на холсте</div>';
+        selectedComponentDiv.classList.remove('has-selection');
+        
+        // Скрываем секции
+        propertiesSection.style.display = 'none';
+        generateBtn.style.display = 'none';
+        
+        // Сбрасываем раскладки
+        resetLayouts();
+        generateBtn.disabled = true;
+      }
+    }
+    
+    function getTypeDisplayName(type) {
+      switch (type) {
+        case 'component-set': return 'Набор компонентов';
+        case 'component': return 'Компонент';
+        case 'instance': return 'Инстанс';
+        default: return type;
+      }
+    }
+    
+    function resetLayouts() {
+      const layoutsContainer = document.getElementById('layouts-container');
+      layoutsContainer.innerHTML = `
+        <div class="properties-wrapper" data-layout-index="0">
+          <div class="layout-header">
+            <span class="layout-title">Раскладка 1</span>
+            <button type="button" class="remove-layout-btn" data-layout-index="0">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <div id="properties-list-0" class="properties-list">
+            <div class="property-row" data-index="0">
+              <div class="property-field">
+                <select id="property-select-0-0" disabled>
+                  <option value="">Сначала выберите компонент...</option>
+                </select>
+              </div>
+              <div class="property-field">
+                <select id="property-value-0-0" disabled>
+                  <option value="">Выберите значение...</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="buttons-row">
+            <button type="button" class="add-property-btn" data-layout-index="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              Добавить свойство
+            </button>
+            <button type="button" class="duplicate-layout-btn" data-layout-index="0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+      
+      layouts = [0];
+      propertyRows = { 0: [0] };
+      updateAddLayoutButton();
+      
+      // Добавляем обработчики для первой раскладки
+      addPropertyRowHandlers(0, 0);
+      
+      // Проверяем валидность формы
+      checkFormValidity();
+    }
+    
+    function addLayout() {
+      const layoutsContainer = document.getElementById('layouts-container');
+      const newLayoutIndex = Math.max(...layouts) + 1;
+      
+      const newLayout = document.createElement('div');
+      newLayout.className = 'properties-wrapper';
+      newLayout.setAttribute('data-layout-index', newLayoutIndex);
+      newLayout.innerHTML = `
+        <div class="layout-header">
+          <span class="layout-title">Раскладка ${newLayoutIndex + 1}</span>
+          <button type="button" class="remove-layout-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="properties-list-${newLayoutIndex}" class="properties-list">
+          <div class="property-row" data-index="0">
+            <div class="property-field">
+              <select id="property-select-${newLayoutIndex}-0" class="property-select" disabled>
+                <option value="">Сначала выберите компонент...</option>
+              </select>
+            </div>
+            <div class="property-field">
+              <select id="property-value-${newLayoutIndex}-0" class="property-value" disabled>
+                <option value="">Выберите значение...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="buttons-row">
+          <button type="button" class="add-property-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Добавить свойство
+          </button>
+          <button type="button" class="duplicate-layout-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+      
+      layoutsContainer.appendChild(newLayout);
+      layouts.push(newLayoutIndex);
+      propertyRows[newLayoutIndex] = [0];
+      
+      // Заполняем доступные свойства для новой раскладки
+      updatePropertyOptionsForLayout(newLayoutIndex);
+      
+      // Добавляем обработчики
+      addPropertyRowHandlers(newLayoutIndex, 0);
+      
+      // Если свойства уже загружены, включаем селекты в новой раскладке
+      if (properties && properties.length > 0) {
+        const propertySelect = document.getElementById(`property-select-${newLayoutIndex}-0`);
+        if (propertySelect) {
+          propertySelect.disabled = false;
+          propertySelect.innerHTML = '<option value="">Выберите свойство...</option>';
+          properties.forEach(property => {
+            const option = document.createElement('option');
+            option.value = property.name;
+            option.textContent = property.name;
+            propertySelect.appendChild(option);
+          });
+        }
+      }
+      
+      // Обновляем состояние кнопки добавления раскладки
+      updateAddLayoutButton();
+      
+      // Проверяем валидность формы
+      checkFormValidity();
+    }
+    
+    function removeLayout(layoutIndex) {
+      const layout = document.querySelector(`[data-layout-index="${layoutIndex}"]`);
+      if (layout && layouts.length > 1) {
+        layout.remove();
+        layouts = layouts.filter(i => i !== layoutIndex);
+        delete propertyRows[layoutIndex];
+        
+        // Переиндексируем оставшиеся раскладки
+        reindexLayouts();
+        
+        // Обновляем состояние кнопки добавления раскладки
+        updateAddLayoutButton();
+        
+        // Проверяем валидность формы
+        checkFormValidity();
+        
+        // Дополнительная проверка после переиндексации
+        setTimeout(() => {
+          checkFormValidity();
+        }, 0);
+      }
+    }
+    
+    function duplicateLayout(layoutIndex) {
+      const sourceLayout = document.querySelector(`[data-layout-index="${layoutIndex}"]`);
+      if (!sourceLayout) return;
+      
+      const layoutsContainer = document.getElementById('layouts-container');
+      const newLayoutIndex = Math.max(...layouts) + 1;
+      
+      // Создаем новую раскладку
+      const newLayout = document.createElement('div');
+      newLayout.className = 'properties-wrapper';
+      newLayout.setAttribute('data-layout-index', newLayoutIndex);
+      
+      // Копируем заголовок
+      const sourceTitle = sourceLayout.querySelector('.layout-title').textContent;
+      newLayout.innerHTML = `
+        <div class="layout-header">
+          <span class="layout-title">Раскладка ${newLayoutIndex + 1}</span>
+          <button type="button" class="remove-layout-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div id="properties-list-${newLayoutIndex}" class="properties-list">
+        </div>
+        <div class="buttons-row">
+          <button type="button" class="add-property-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            Добавить свойство
+          </button>
+          <button type="button" class="duplicate-layout-btn" data-layout-index="${newLayoutIndex}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+        </div>
+      `;
+      
+      layoutsContainer.appendChild(newLayout);
+      layouts.push(newLayoutIndex);
+      propertyRows[newLayoutIndex] = [];
+      
+      // Копируем все строки свойств из исходной раскладки
+      const sourcePropertiesList = sourceLayout.querySelector('.properties-list');
+      const sourceRows = sourcePropertiesList.querySelectorAll('.property-row');
+      
+      sourceRows.forEach((sourceRow, rowIndex) => {
+        const propertySelect = sourceRow.querySelector('select[id^="property-select-"]');
+        const propertyValue = sourceRow.querySelector('select[id^="property-value-"]');
+        
+        // Создаем новую строку с правильной структурой
+        const newPropertyRow = document.createElement('div');
+        newPropertyRow.className = 'property-row';
+        newPropertyRow.setAttribute('data-index', rowIndex);
+        
+        // Создаем HTML структуру строки заново
+        newPropertyRow.innerHTML = `
+          <div class="property-field">
+            <select id="property-select-${newLayoutIndex}-${rowIndex}" class="property-select">
+              <option value="">Выберите свойство...</option>
+              ${properties.map(prop => `<option value="${prop.name}">${prop.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="property-field">
+            <select id="property-value-${newLayoutIndex}-${rowIndex}" class="property-value" disabled>
+              <option value="">Сначала выберите свойство...</option>
+            </select>
+          </div>
+          <button class="remove-property-btn" onclick="removePropertyRow(${newLayoutIndex}, ${rowIndex})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        `;
+        
+        // Добавляем строку в новую раскладку
+        const newPropertiesList = newLayout.querySelector('.properties-list');
+        newPropertiesList.appendChild(newPropertyRow);
+        propertyRows[newLayoutIndex].push(rowIndex);
+        
+        // Обновляем обработчики
+        addPropertyRowHandlers(newLayoutIndex, rowIndex);
+        
+        // Наследуем выбранные значения
+        if (propertySelect && propertySelect.value) {
+          const sourcePropertyName = propertySelect.value;
+          const sourcePropertyValue = propertyValue ? propertyValue.value : '';
+          
+          // Устанавливаем выбранное свойство
+          const newPropertySelect = document.getElementById(`property-select-${newLayoutIndex}-${rowIndex}`);
+          newPropertySelect.value = sourcePropertyName;
+          
+          // Заполняем значения для выбранного свойства
+          const selectedProperty = properties.find(p => p.name === sourcePropertyName);
+          if (selectedProperty && selectedProperty.possibleValues && selectedProperty.possibleValues.length > 0) {
+            const newPropertyValue = document.getElementById(`property-value-${newLayoutIndex}-${rowIndex}`);
+            newPropertyValue.disabled = false;
+            newPropertyValue.innerHTML = '<option value="">Выберите значение...</option>';
+            
+            // Добавляем опцию "Все значения"
+            const allValuesOption = document.createElement('option');
+            allValuesOption.value = '__ALL_VALUES__';
+            allValuesOption.textContent = '✨ Все значения';
+            newPropertyValue.appendChild(allValuesOption);
+            
+            // Добавляем разделитель
+            const separatorOption = document.createElement('option');
+            separatorOption.value = '';
+            separatorOption.textContent = '──────────';
+            separatorOption.disabled = true;
+            newPropertyValue.appendChild(separatorOption);
+            
+            // Добавляем опции
+            selectedProperty.possibleValues.forEach(value => {
+              const option = document.createElement('option');
+              option.value = value;
+              option.textContent = value;
+              newPropertyValue.appendChild(option);
+            });
+            
+            // Устанавливаем исходное значение
+            if (sourcePropertyValue) {
+              newPropertyValue.value = sourcePropertyValue;
+            }
+          }
+        }
+      });
+      
+      // Если в исходной раскладке не было свойств, добавляем пустую строку
+      if (sourceRows.length === 0) {
+        const newPropertiesList = newLayout.querySelector('.properties-list');
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'property-row';
+        emptyRow.setAttribute('data-index', 0);
+        emptyRow.innerHTML = `
+          <div class="property-field">
+            <select id="property-select-${newLayoutIndex}-0" class="property-select" disabled>
+              <option value="">Сначала выберите компонент...</option>
+            </select>
+          </div>
+          <div class="property-field">
+            <select id="property-value-${newLayoutIndex}-0" class="property-value" disabled>
+              <option value="">Выберите значение...</option>
+            </select>
+          </div>
+        `;
+        newPropertiesList.appendChild(emptyRow);
+        propertyRows[newLayoutIndex] = [0];
+      }
+      
+      // Заполняем доступные свойства для новой раскладки
+      updatePropertyOptionsForLayout(newLayoutIndex);
+      
+      // Обновляем состояние кнопки добавления раскладки
+      updateAddLayoutButton();
+      
+      // Проверяем валидность формы
+      checkFormValidity();
+    }
+    
+    function reindexLayouts() {
+      const layoutWrappers = document.querySelectorAll('.properties-wrapper');
+      
+      // Создаем новый массив propertyRows
+      const newPropertyRows = {};
+      
+      layoutWrappers.forEach((wrapper, newIndex) => {
+        const oldIndex = parseInt(wrapper.getAttribute('data-layout-index'));
+        wrapper.setAttribute('data-layout-index', newIndex);
+        
+        // Обновляем заголовок
+        const title = wrapper.querySelector('.layout-title');
+        title.textContent = `Раскладка ${newIndex + 1}`;
+        
+        // Обновляем кнопку удаления
+        const removeBtn = wrapper.querySelector('.remove-layout-btn');
+        removeBtn.setAttribute('data-layout-index', newIndex);
+        
+        // Обновляем кнопку добавления свойства
+        const addPropertyBtn = wrapper.querySelector('.add-property-btn');
+        addPropertyBtn.setAttribute('data-layout-index', newIndex);
+        
+        // Обновляем кнопку дублирования раскладки
+        const duplicateBtn = wrapper.querySelector('.duplicate-layout-btn');
+        duplicateBtn.setAttribute('data-layout-index', newIndex);
+        
+        // Обновляем список свойств
+        const propertiesList = wrapper.querySelector('.properties-list');
+        propertiesList.id = `properties-list-${newIndex}`;
+        
+        // Переиндексируем строки свойств
+        const rows = propertiesList.querySelectorAll('.property-row');
+        const newRowIndices = [];
+        
+        rows.forEach((row, rowIndex) => {
+          row.setAttribute('data-index', rowIndex);
+          
+          const propertySelect = row.querySelector('select[id^="property-select-"]');
+          const propertyValue = row.querySelector('select[id^="property-value-"]');
+          
+          propertySelect.id = `property-select-${newIndex}-${rowIndex}`;
+          propertyValue.id = `property-value-${newIndex}-${rowIndex}`;
+          
+          // Обновляем обработчики
+          addPropertyRowHandlers(newIndex, rowIndex);
+          
+          newRowIndices.push(rowIndex);
+        });
+        
+        // Сохраняем новые индексы строк
+        newPropertyRows[newIndex] = newRowIndices;
+      });
+      
+      // Обновляем массивы
+      propertyRows = newPropertyRows;
+      layouts = Array.from(layoutWrappers).map((_, index) => index);
+    }
+    
+    function addPropertyRow(layoutIndex) {
+      const propertiesList = document.getElementById(`properties-list-${layoutIndex}`);
+      const newRowIndex = propertyRows[layoutIndex].length;
+      
+      const propertyRow = document.createElement('div');
+      propertyRow.className = 'property-row';
+      propertyRow.setAttribute('data-index', newRowIndex);
+      propertyRow.innerHTML = `
+        <div class="property-field">
+          <select id="property-select-${layoutIndex}-${newRowIndex}" class="property-select" onchange="onPropertySelect(${layoutIndex}, ${newRowIndex})">
+            <option value="">Выберите свойство...</option>
+            ${properties.map(prop => `<option value="${prop.name}">${prop.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="property-field">
+          <select id="property-value-${layoutIndex}-${newRowIndex}" class="property-value" onchange="onPropertyValueChange(${layoutIndex}, ${newRowIndex})" disabled>
+            <option value="">Сначала выберите свойство...</option>
+          </select>
+        </div>
+        <button class="remove-property-btn" onclick="removePropertyRow(${layoutIndex}, ${newRowIndex})">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      `;
+      
+      propertiesList.appendChild(propertyRow);
+      propertyRows[layoutIndex].push(newRowIndex);
+      
+      // Добавляем обработчики
+      addPropertyRowHandlers(layoutIndex, newRowIndex);
+      
+      // Обновляем доступные свойства
+      updatePropertyOptionsForLayout(layoutIndex);
+      
+      // Проверяем валидность формы
+      checkFormValidity();
+    }
+    
+    function removePropertyRow(layoutIndex, rowIndex) {
+      const propertyRow = document.querySelector(`#property-select-${layoutIndex}-${rowIndex}`).closest('.property-row');
+      propertyRow.remove();
+      
+      propertyRows[layoutIndex] = propertyRows[layoutIndex].filter(index => index !== rowIndex);
+      
+      // Переиндексируем оставшиеся строки
+      const propertiesList = document.getElementById(`properties-list-${layoutIndex}`);
+      const rows = propertiesList.querySelectorAll('.property-row');
+      rows.forEach((row, newIndex) => {
+        row.setAttribute('data-index', newIndex);
+        
+        const propertySelect = row.querySelector('select[id^="property-select-"]');
+        const propertyValue = row.querySelector('select[id^="property-value-"]');
+        
+        propertySelect.id = `property-select-${layoutIndex}-${newIndex}`;
+        propertyValue.id = `property-value-${layoutIndex}-${newIndex}`;
+        
+        // Обновляем обработчики
+        addPropertyRowHandlers(layoutIndex, newIndex);
+      });
+      
+      // Обновляем массив propertyRows
+      propertyRows[layoutIndex] = Array.from(rows).map((_, index) => index);
+      
+      // Обновляем доступные свойства
+      updatePropertyOptionsForLayout(layoutIndex);
+      
+      // Проверяем валидность формы
+      checkFormValidity();
+    }
+    
+    function addPropertyRowHandlers(layoutIndex, rowIndex) {
+      const propertySelect = document.getElementById(`property-select-${layoutIndex}-${rowIndex}`);
+      const propertyValue = document.getElementById(`property-value-${layoutIndex}-${rowIndex}`);
+      
+      if (propertySelect) {
+        propertySelect.onchange = () => onPropertySelect(layoutIndex, rowIndex);
+      }
+      
+      if (propertyValue) {
+        propertyValue.onchange = () => onPropertyValueChange(layoutIndex, rowIndex);
+      }
+    }
+    
+    function onPropertySelect(layoutIndex, rowIndex) {
+      const propertySelect = document.getElementById(`property-select-${layoutIndex}-${rowIndex}`);
+      const propertyValue = document.getElementById(`property-value-${layoutIndex}-${rowIndex}`);
+      
+      if (propertySelect.value) {
+        propertyValue.disabled = false;
+        
+        // Заполняем select возможными значениями
+        const selectedProperty = properties.find(p => p.name === propertySelect.value);
+        if (selectedProperty && selectedProperty.possibleValues && selectedProperty.possibleValues.length > 0) {
+          // Очищаем select
+          propertyValue.innerHTML = '<option value="">Выберите значение...</option>';
+          
+          // Добавляем опцию "Все значения"
+          const allValuesOption = document.createElement('option');
+          allValuesOption.value = '__ALL_VALUES__';
+          allValuesOption.textContent = '✨ Все значения';
+          propertyValue.appendChild(allValuesOption);
+          
+          // Добавляем разделитель
+          const separatorOption = document.createElement('option');
+          separatorOption.value = '';
+          separatorOption.textContent = '──────────';
+          separatorOption.disabled = true;
+          propertyValue.appendChild(separatorOption);
+          
+          // Добавляем опции
+          selectedProperty.possibleValues.forEach(value => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            propertyValue.appendChild(option);
+          });
+        } else {
+          propertyValue.innerHTML = '<option value="">Нет доступных значений</option>';
+        }
+        
+        // Обновляем доступные свойства в других строках этой раскладки
+        updatePropertyOptionsForLayout(layoutIndex);
+        checkFormValidity();
+      } else {
+        propertyValue.disabled = true;
+        propertyValue.innerHTML = '<option value="">Сначала выберите свойство...</option>';
+        updatePropertyOptionsForLayout(layoutIndex);
+        checkFormValidity();
+      }
+    }
+    
+    function onPropertyValueChange(layoutIndex, rowIndex) {
+      checkFormValidity();
+    }
+    
+    function updatePropertyOptionsForLayout(layoutIndex) {
+      // Получаем все выбранные свойства в этой раскладке
+      const selectedProperties = [];
+      propertyRows[layoutIndex].forEach(index => {
+        const propertySelect = document.getElementById(`property-select-${layoutIndex}-${index}`);
+        if (propertySelect && propertySelect.value) {
+          selectedProperties.push(propertySelect.value);
+        }
+      });
+      
+      // Обновляем опции для каждого селекта в этой раскладке
+      propertyRows[layoutIndex].forEach(index => {
+        const propertySelect = document.getElementById(`property-select-${layoutIndex}-${index}`);
+        if (propertySelect) {
+          const currentValue = propertySelect.value;
+          
+          // Очищаем селект
+          propertySelect.innerHTML = '<option value="">Выберите свойство...</option>';
+          
+          // Добавляем доступные свойства
+          properties.forEach(property => {
+            if (!selectedProperties.includes(property.name) || property.name === currentValue) {
+              const option = document.createElement('option');
+              option.value = property.name;
+              option.textContent = property.name;
+              propertySelect.appendChild(option);
+            }
+          });
+          
+          // Восстанавливаем текущее значение
+          if (currentValue) {
+            propertySelect.value = currentValue;
+          }
+        }
+      });
+    }
+    
+    function updateAddLayoutButton() {
+      const addLayoutBtn = document.getElementById('add-layout-btn');
+      if (layouts.length >= 5) {
+        addLayoutBtn.disabled = true;
+        addLayoutBtn.title = 'Максимум 5 раскладок';
+      } else {
+        addLayoutBtn.disabled = false;
+        addLayoutBtn.title = 'Добавить раскладку';
+      }
+    }
+    
+    function checkFormValidity() {
+      let isValid = selectedComponent !== null;
+      
+      // Проверяем, что в каждой раскладке есть хотя бы одно свойство с значением
+      layouts.forEach(layoutIndex => {
+        let hasValidProperty = false;
+        
+        // Проверяем, что массив propertyRows существует для данной раскладки
+        if (propertyRows[layoutIndex] && Array.isArray(propertyRows[layoutIndex])) {
+          propertyRows[layoutIndex].forEach(rowIndex => {
+            const propertySelect = document.getElementById(`property-select-${layoutIndex}-${rowIndex}`);
+            const propertyValue = document.getElementById(`property-value-${layoutIndex}-${rowIndex}`);
+            
+            if (propertySelect && propertyValue && 
+                propertySelect.value && propertyValue.value) {
+              hasValidProperty = true;
+            }
+          });
+        }
+        
+        if (!hasValidProperty) {
+          isValid = false;
+        }
+      });
+      
+      const generateBtn = document.getElementById('generate-btn');
+      generateBtn.disabled = !isValid;
+    }
+    
+    function generateLayout() {
+      if (!selectedComponent) {
+        showError('Компонент не выбран');
+        return;
+      }
+      
+      // Собираем данные раскладок
+      const layoutsData = [];
+      
+      layouts.forEach(layoutIndex => {
+        const layoutProperties = [];
+        
+        propertyRows[layoutIndex].forEach(rowIndex => {
+          const propertySelect = document.getElementById(`property-select-${layoutIndex}-${rowIndex}`);
+          const propertyValue = document.getElementById(`property-value-${layoutIndex}-${rowIndex}`);
+          
+          if (propertySelect && propertyValue && 
+              propertySelect.value && propertyValue.value) {
+            layoutProperties.push({
+              name: propertySelect.value,
+              value: propertyValue.value
+            });
+          }
+        });
+        
+        if (layoutProperties.length > 0) {
+          layoutsData.push(layoutProperties);
+        }
+      });
+      
+      if (layoutsData.length === 0) {
+        showError('Нет валидных раскладок для генерации');
+        return;
+      }
+      
+      // Получаем название фрейма
+      const frameTitleInput = document.getElementById('frame-title');
+      const frameTitle = frameTitleInput ? frameTitleInput.value.trim() || 'Все раскладки' : 'Все раскладки';
+      
+      // Отправляем данные в плагин
+      const generateBtn = document.getElementById('generate-btn');
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Создание...';
+      
+      parent.postMessage({
+        pluginMessage: {
+          type: 'generate-layout',
+          componentKey: selectedComponent.key,
+          layouts: layoutsData,
+          frameTitle: frameTitle
+        }
+      }, '*');
+    }
+    
+    function showError(message) {
+      // Удаляем существующие ошибки
+      const existingError = document.querySelector('.error-message');
+      if (existingError) {
+        existingError.remove();
+      }
+      
+      // Создаем новое сообщение об ошибке
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'error-message';
+      errorDiv.textContent = message;
+      
+      // Вставляем в начало контейнера
+      const container = document.querySelector('.container');
+      container.insertBefore(errorDiv, container.firstChild);
+      
+      // Автоматически удаляем через 5 секунд
+      setTimeout(() => {
+        if (errorDiv.parentNode) {
+          errorDiv.remove();
+        }
+      }, 5000);
+    }
+
+    // Обработка сообщений от плагина
+    window.addEventListener('message', function(event) {
+      const message = event.data.pluginMessage;
+      
+      if (!message) return;
+      
+      switch (message.type) {
+        case 'selection-updated':
+          updateSelectedComponent(message.component);
+          break;
+          
+        case 'properties-loaded':
+          properties = message.properties;
+          
+          // Обновляем все существующие раскладки
+          layouts.forEach(layoutIndex => {
+            updatePropertyOptionsForLayout(layoutIndex);
+            
+            // Включаем селекты в первой раскладке
+            if (layoutIndex === 0) {
+              const propertySelect = document.getElementById(`property-select-${layoutIndex}-0`);
+              if (propertySelect) {
+                propertySelect.disabled = false;
+                propertySelect.innerHTML = '<option value="">Выберите свойство...</option>';
+                properties.forEach(property => {
+                  const option = document.createElement('option');
+                  option.value = property.name;
+                  option.textContent = property.name;
+                  propertySelect.appendChild(option);
+                });
+              }
+            }
+          });
+          
+          checkFormValidity();
+          break;
+          
+                 case 'layout-created':
+           const generateBtn = document.getElementById('generate-btn');
+           generateBtn.disabled = false;
+           generateBtn.textContent = 'Создать раскладки';
+           break;
+           
+         case 'error':
+           showError(message.message);
+           const generateBtnError = document.getElementById('generate-btn');
+           generateBtnError.disabled = false;
+           generateBtnError.textContent = 'Создать раскладки';
+           break;
+      }
+    });
+  </script>
+</body>
+</html>
